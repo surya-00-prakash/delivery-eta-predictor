@@ -1,20 +1,62 @@
 {
-  "best": "Linear Regression",
-  "results": {
-    "Linear Regression": {
-      "MAE_hours": 1.28,
-      "RMSE_hours": 1.62,
-      "R2": 0.728
-    },
-    "Random Forest": {
-      "MAE_hours": 1.31,
-      "RMSE_hours": 1.65,
-      "R2": 0.717
-    },
-    "Gradient Boosting": {
-      "MAE_hours": 1.28,
-      "RMSE_hours": 1.63,
-      "R2": 0.727
-    }
+ "results": {
+  "Baseline (mean)": {
+   "MAE": 7.58,
+   "R2": 0.0
+  },
+  "Ridge regression": {
+   "MAE": 4.8,
+   "R2": 0.584
+  },
+  "Gradient boosting": {
+   "MAE": 3.11,
+   "R2": 0.828
   }
+ },
+ "best": "Gradient boosting",
+ "n_rows": 45593,
+ "target_mean": 26.3,
+ "ranges": {
+  "distance_km": [
+   1.5,
+   21.0
+  ]
+ },
+ "importance": [
+  [
+   "weather",
+   2.08
+  ],
+  [
+   "traffic",
+   2.04
+  ],
+  [
+   "distance_km",
+   1.49
+  ],
+  [
+   "rider_age",
+   1.38
+  ],
+  [
+   "rider_rating",
+   1.19
+  ],
+  [
+   "vehicle_condition",
+   1.04
+  ],
+  [
+   "multiple_deliveries",
+   0.59
+  ],
+  [
+   "festival",
+   0.15
+  ]
+ ],
+ "n_invalid": {
+  "rating_over_5": 53
+ }
 }

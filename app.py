@@ -4,40 +4,41 @@ import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="Delivery ETA Predictor | Surya Prakash", page_icon="📦")
-st.title("📦 Delivery ETA Predictor (India)")
-st.caption("pandas + scikit-learn model trained on the Kaggle 'Delivery Logistics Dataset (India)' (25,000 synthetic records).")
+st.title("📦 Food Delivery ETA Predictor (India)")
+st.caption("Gradient-boosting model trained on a public Kaggle food-delivery dataset (45,593 orders). Predicts delivery time in minutes once the rider has picked up the order.")
+
 
 @st.cache_resource
 def load():
-    try:
-        return joblib.load("models/eta_model.joblib"), json.load(open("models/metrics.json"))
-    except Exception:  # model file missing or saved with another scikit-learn version: retrain
-        import subprocess, sys
-        subprocess.run([sys.executable, "src/train.py"], check=True)
-        return joblib.load("models/eta_model.joblib"), json.load(open("models/metrics.json"))
+    return joblib.load("models/eta_model.joblib"), json.load(open("models/metrics.json"))
+
 
 model, metrics = load()
+r = metrics["results"]
+c1, c2, c3 = st.columns(3)
+c1.metric("Model error (MAE)", f"{r[metrics['best']]['MAE']} min", help="Average miss on 20% of orders the model never saw")
+c2.metric("Plain-average error", f"{r['Baseline (mean)']['MAE']} min")
+c3.metric("R²", r[metrics["best"]]["R2"])
 
-c1, c2 = st.columns(2)
-distance = c1.slider("Distance (km)", 1.0, 300.0, 50.0, 1.0)
-weight = c2.slider("Package weight (kg)", 0.2, 50.0, 5.0, 0.2)
-weather = c1.selectbox("Weather", ["clear", "cold", "hot", "foggy", "rainy", "stormy"])
-mode = c2.selectbox("Delivery mode", ["express", "same day", "standard", "two day"], index=2)
-vehicle = c1.selectbox("Vehicle", ["bike", "ev bike", "scooter", "van", "ev van", "truck"])
-region = c2.selectbox("Region", ["north", "south", "east", "west", "central"])
-partner = c1.selectbox("Delivery partner", ["delhivery", "blue dart", "ekart", "dhl", "fedex", "shadowfax", "xpressbees", "amazon logistics", "ecom express"])
-package = c2.selectbox("Package type", ["electronics", "groceries", "clothing", "documents", "cosmetics", "pharmacy", "fragile items", "furniture", "automobile parts"])
+a, b = st.columns(2)
+distance = a.slider("Distance restaurant → customer (km)", 1.5, 21.0, 8.0, 0.5)
+hour = b.slider("Hour order was placed", 0, 23, 19)
+prep = a.slider("Restaurant prep time (min)", 5, 15, 10)
+weather = b.selectbox("Weather", ["Sunny", "Cloudy", "Windy", "Fog", "Stormy", "Sandstorms"])
+traffic = a.selectbox("Road traffic", ["Low", "Medium", "High", "Jam"], index=1)
+city = b.selectbox("City type", ["Metropolitian", "Urban", "Semi-Urban"])
+vehicle = a.selectbox("Vehicle", ["motorcycle", "scooter", "electric_scooter", "bicycle"])
+order_type = b.selectbox("Order type", ["Meal", "Snack", "Drinks", "Buffet"])
+multi = a.selectbox("Other orders on the same ride", [0, 1, 2, 3])
+vcond = b.selectbox("Vehicle condition (0 = best)", [0, 1, 2, 3], index=1)
+age = a.slider("Rider age", 18, 50, 30)
+rating = b.slider("Rider rating", 1.0, 5.0, 4.6, 0.1)
+festival = a.checkbox("Festival day")
+weekend = b.checkbox("Weekend")
 
-if st.button("Predict ETA", type="primary"):
-    row = pd.DataFrame([{
-        "delivery_partner": partner, "package_type": package, "vehicle_type": vehicle,
-        "delivery_mode": mode, "region": region, "weather_condition": weather,
-        "distance_km": distance, "package_weight_kg": weight}])
-    eta = max(float(model.predict(row)[0]), 0.5)
-    mae = metrics["results"][metrics["best"]]["MAE_hours"]
-    st.success(f"Estimated delivery time: **{eta:.1f} hours**")
-    st.write(f"Likely window: **{max(eta - mae, 0):.1f} – {eta + mae:.1f} h** (±{mae} h typical error)")
-
-with st.expander("Model performance"):
-    st.write(f"Best model: **{metrics['best']}**")
-    st.dataframe(pd.DataFrame(metrics["results"]).T)
+x = pd.DataFrame([{"distance_km": distance, "order_hour": hour, "prep_min": prep, "rider_age": age, "rider_rating": rating,
+                   "vehicle_condition": vcond, "multiple_deliveries": multi, "festival": float(festival), "weekend": float(weekend),
+                   "weather": weather, "traffic": traffic, "order_type": order_type, "vehicle": vehicle, "city": city}])
+pred = float(model.predict(x)[0])
+st.subheader(f"Predicted delivery time: {pred:.0f} minutes")
+st.caption(f"Typical error is about ±{r[metrics['best']]['MAE']:.0f} min. Dataset limits: see the README.")
