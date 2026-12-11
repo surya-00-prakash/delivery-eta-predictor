@@ -1,0 +1,20 @@
+{
+  "best": "Linear Regression",
+  "results": {
+    "Linear Regression": {
+      "MAE_hours": 1.28,
+      "RMSE_hours": 1.62,
+      "R2": 0.728
+    },
+    "Random Forest": {
+      "MAE_hours": 1.31,
+      "RMSE_hours": 1.65,
+      "R2": 0.717
+    },
+    "Gradient Boosting": {
+      "MAE_hours": 1.28,
+      "RMSE_hours": 1.63,
+      "R2": 0.727
+    }
+  }
+}

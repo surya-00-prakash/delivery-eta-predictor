@@ -9,7 +9,12 @@ st.caption("pandas + scikit-learn model trained on the Kaggle 'Delivery Logistic
 
 @st.cache_resource
 def load():
-    return joblib.load("models/eta_model.joblib"), json.load(open("models/metrics.json"))
+    try:
+        return joblib.load("models/eta_model.joblib"), json.load(open("models/metrics.json"))
+    except Exception:  # model file missing or saved with another scikit-learn version: retrain
+        import subprocess, sys
+        subprocess.run([sys.executable, "src/train.py"], check=True)
+        return joblib.load("models/eta_model.joblib"), json.load(open("models/metrics.json"))
 
 model, metrics = load()
 
