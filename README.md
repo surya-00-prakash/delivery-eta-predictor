@@ -1,5 +1,7 @@
 # 📦 Delivery ETA Predictor
 
+**▶ [Try the live app](https://surya-delivery-eta.streamlit.app)**
+
 Predict last-mile **delivery time (ETA)** in hours using Python, pandas, scikit-learn and Streamlit.
 
 > ⚠️ Data: Kaggle *Delivery Logistics Dataset (India – Multi-Partner)* by Kundan Bedmutha (CC BY 4.0). It is **synthetically generated**, so results show the pipeline, not real-world accuracy. Replace `data/deliveries.csv` with your own anonymized data (same columns) to retrain.
