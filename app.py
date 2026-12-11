@@ -3,7 +3,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Delivery ETA Predictor", page_icon="📦")
+st.set_page_config(page_title="Delivery ETA Predictor | Surya Prakash", page_icon="📦")
 st.title("📦 Delivery ETA Predictor (India)")
 st.caption("pandas + scikit-learn model trained on the Kaggle 'Delivery Logistics Dataset (India)' (25,000 synthetic records).")
 
